@@ -16,6 +16,14 @@ running desktop, so it can be bound to a key (`SUPER + D` on Hyprland/Omarchy).
 
 ## Install
 
+One line:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Tajeswar27544/moto-desktop/main/moto-desktop-install.sh | bash
+```
+
+Or from a clone:
+
 ```bash
 git clone https://github.com/Tajeswar27544/moto-desktop
 cd moto-desktop
