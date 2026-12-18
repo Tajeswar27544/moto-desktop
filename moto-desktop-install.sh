@@ -78,12 +78,16 @@ VIDEO_BITRATE="30M"
 # What to open on the new display:
 #   drawer - Motorola app drawer (menu), the default
 #   home   - Motorola secondary-display home (dock + app drawer)
+#   own    - our own desktop launcher, with freeform (desktop) windows
 START_MODE="${1:-drawer}"
 
 # Motorola launcher details
 LAUNCHER_PACKAGE="com.motorola.launcher3"
 LAUNCHER_HOME="com.motorola.launcher3/com.android.launcher3.secondarydisplay.SecondaryDisplayLauncher"
 APP_DRAWER_ACTION="com.motorola.launcher3.secondarydisplay.action.SECONDARY_DISPLAY_APP_DRAWER2"
+
+# Our own desktop launcher (moto-desktop-launcher)
+DESKTOP_HOME="io.github.tajeswar27544.motodesktop/.HomeActivity"
 
 notify() {
     if command -v notify-send >/dev/null 2>&1; then
@@ -139,6 +143,11 @@ if [[ -n "$DISPLAY_ID" ]]; then
                 -a "$APP_DRAWER_ACTION" \
                 -p "$LAUNCHER_PACKAGE"
             ;;
+        own)
+            adb shell am start \
+                --display "$DISPLAY_ID" \
+                -n "$DESKTOP_HOME"
+            ;;
         *)
             adb shell am start \
                 --display "$DISPLAY_ID" \
@@ -158,11 +167,14 @@ SCRIPT
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Opens the Motorola app drawer on the newest scrcpy virtual display.
+# Opens the app drawer on the newest scrcpy virtual display: ours when
+# moto-desktop-launcher is running, Motorola's otherwise.
 # Meant to be bound to a key (SUPER + D) while moto-desktop is running.
 
 LAUNCHER_PACKAGE="com.motorola.launcher3"
 APP_DRAWER_ACTION="com.motorola.launcher3.secondarydisplay.action.SECONDARY_DISPLAY_APP_DRAWER2"
+DESKTOP_PACKAGE="io.github.tajeswar27544.motodesktop"
+DESKTOP_DRAWER="io.github.tajeswar27544.motodesktop/.AppDrawerActivity"
 
 notify() {
     if command -v notify-send >/dev/null 2>&1; then
@@ -183,10 +195,16 @@ if [[ -z "$DISPLAY_ID" ]]; then
     exit 1
 fi
 
-adb shell am start \
-    --display "$DISPLAY_ID" \
-    -a "$APP_DRAWER_ACTION" \
-    -p "$LAUNCHER_PACKAGE" >/dev/null
+if adb shell dumpsys activity activities 2>/dev/null | grep -q "$DESKTOP_PACKAGE"; then
+    adb shell am start \
+        --display "$DISPLAY_ID" \
+        -n "$DESKTOP_DRAWER" >/dev/null
+else
+    adb shell am start \
+        --display "$DISPLAY_ID" \
+        -a "$APP_DRAWER_ACTION" \
+        -p "$LAUNCHER_PACKAGE" >/dev/null
+fi
 SCRIPT
 
     chmod 755 "$BIN_DIR/moto-desktop" "$BIN_DIR/moto-drawer"
