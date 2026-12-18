@@ -70,6 +70,28 @@ install_all() {
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Uninstall this launcher and everything it installed.
+if [[ "${1:-}" == "uninstall" || "${1:-}" == "--uninstall" ]]; then
+    rm -f "$HOME/.local/bin/moto-desktop" "$HOME/.local/bin/moto-drawer"
+    rm -f "$HOME/.local/share/applications/moto-desktop.desktop"
+    rm -f "$HOME/.local/share/icons/hicolor"/*/apps/moto-desktop.png
+    if [[ -f "$HOME/.config/hypr/bindings.lua" ]]; then
+        sed -i -e '/moto-drawer/d' -e '/Motorola app drawer on the scrcpy/d' \
+            "$HOME/.config/hypr/bindings.lua"
+        if command -v hyprctl >/dev/null 2>&1; then
+            hyprctl reload >/dev/null 2>&1 || true
+        fi
+    fi
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+    fi
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
+    fi
+    echo "Motorola Desktop uninstalled."
+    exit 0
+fi
+
 # Configuration
 DISPLAY_RESOLUTION="1920x1080"
 DISPLAY_DENSITY="240"

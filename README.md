@@ -67,7 +67,7 @@ If the key is already bound, the installer warns and leaves your bindings alone.
 ## Uninstall
 
 ```bash
-./moto-desktop-install.sh uninstall
+moto-desktop uninstall   # or: ./moto-desktop-install.sh uninstall
 ```
 
 ## Notes
