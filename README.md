@@ -44,9 +44,6 @@ The installer writes, for the current user:
 
 - Launch **Motorola Desktop** from the app menu, or run `moto-desktop`.
 - `moto-desktop home` opens the dock home instead of the app drawer.
-- `moto-desktop own` runs our own desktop launcher
-  ([moto-desktop-launcher](https://github.com/Tajeswar27544/moto-desktop-launcher))
-  in freeform desktop mode instead of Motorola's launcher.
 - Press `SUPER + D` to open the app drawer while the desktop is running.
 
 ## Configuration
